@@ -46,8 +46,14 @@ async function build() {
     }
 
     const hook = "for(const n of e)t.handleSolution(n,this.magicButtonRegistry)";
-    const bundle = replaceOne(await readFile(join(path, attemptPath), "utf8"), hook,
-        `${hook};void SyncSharePlusAutoPick.consider(t,e)`);
+    let bundle = replaceOne(await readFile(join(path, attemptPath), "utf8"), hook,
+        `void SyncSharePlusAutoPick.consider(t,e);${hook}`);
+    // Cloze and missing-word selects can lack the class expected by SyncShare.
+    const select = 'select.select, select[name*="_sub"], select[name*="_p"]';
+    for (const target of ["this.container", "n"]) {
+        bundle = replaceOne(bundle, `${target}.querySelectorAll("select.select")`,
+            `${target}.querySelectorAll(${JSON.stringify(select)})`);
+    }
     const popupPath = manifest.action.default_popup;
     const popupSource = await readFile(join(path, popupPath), "utf8");
     const popup = replaceOne(replaceOne(popupSource,
