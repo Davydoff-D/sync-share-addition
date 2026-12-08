@@ -21,27 +21,38 @@ const SyncSharePlusSettings = (() => {
         return `${url.origin}${url.pathname.replace(/\/[^/]+$/, "/view.php")}?id=${id}`;
     }
 
+    function singleId(url, name) {
+        const values = url.searchParams.getAll(name);
+        return values.length === 1 && moduleId.test(values[0]) ? values[0] : null;
+    }
+
     function normalizeQuizUrl(value) {
         const url = typeof value === "string" && getWebUrl(value);
-        if (!url || !url.pathname.endsWith("/mod/quiz/view.php")) return null;
-        const [id, ...rest] = url.searchParams.getAll("id");
-        return id && !rest.length && moduleId.test(id) ? quizUrl(url, id) : null;
+        if (!url) return null;
+        if (url.pathname.endsWith("/mod/quiz/view.php")) {
+            const id = singleId(url, "id");
+            return id ? quizUrl(url, id) : null;
+        }
+        if (url.pathname.endsWith("/mod/quiz/attempt.php") && singleId(url, "attempt")) {
+            const id = singleId(url, "cmid");
+            return id ? quizUrl(url, id) : null;
+        }
+        return null;
     }
 
     function getAttemptQuizUrl(value, body) {
         const url = getWebUrl(value);
-        if (!url || !url.pathname.endsWith("/mod/quiz/attempt.php") || body?.id !== "page-mod-quiz-attempt") {
-            return null;
-        }
-        const [attempt, ...otherAttempts] = url.searchParams.getAll("attempt");
+        if (!url || !url.pathname.endsWith("/mod/quiz/attempt.php") || body?.id !== "page-mod-quiz-attempt" ||
+            !singleId(url, "attempt")) return null;
+
         const ids = [...body.classList].filter((name) => name.startsWith("cmid-"));
-        const [queryId, ...otherQueryIds] = url.searchParams.getAll("cmid");
-        const id = ids[0]?.slice(5);
-        // Use the page's activity ID (not the attempt ID). Fail closed if sources disagree.
-        if (!id || !moduleId.test(id) || ids.length !== 1 || !attempt ||
-            !moduleId.test(attempt) || otherAttempts.length || otherQueryIds.length ||
-            (queryId !== undefined && queryId !== id)) return null;
-        return quizUrl(url, id);
+        const pageId = ids[0]?.slice(5);
+        const queryId = singleId(url, "cmid");
+        // Some themes omit the cmid class. Use the URL in that case, but reject conflicts.
+        if (ids.length > 1 || (ids.length === 1 && !moduleId.test(pageId)) ||
+            (url.searchParams.has("cmid") && !queryId) || (pageId && queryId && pageId !== queryId)) return null;
+        const id = pageId || queryId;
+        return id ? quizUrl(url, id) : null;
     }
 
     function validThreshold(value) {

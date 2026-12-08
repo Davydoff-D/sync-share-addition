@@ -18,9 +18,9 @@
             </div>
             <label class="form-label" for="threshold">Минимальная популярность, %</label>
             <input class="form-control mb-3" type="number" id="threshold" name="threshold" min="1" max="100" step="1" required>
-            <label class="form-label" for="allowed">Ссылки на разрешённые тесты (по одной на строку)</label>
-            <textarea class="form-control" id="allowed" name="allowed" rows="5" spellcheck="false" aria-describedby="help" placeholder="https://moodle.example.org/mod/quiz/view.php?id=123"></textarea>
-            <p id="help" class="form-text">Добавляй только тренировочные тесты, для которых разрешена автоматизация. Популярность не гарантирует правильность ответа.</p>
+            <label class="form-label" for="allowed">Ссылки на разрешённые тесты или попытки (по одной на строку)</label>
+            <textarea class="form-control" id="allowed" name="allowed" rows="5" spellcheck="false" aria-describedby="help" placeholder="https://moodle.example.org/mod/quiz/attempt.php?attempt=123&amp;cmid=456"></textarea>
+            <p id="help" class="form-text">Скопируй ссылку из адресной строки страницы с вопросами. Автовыбор разрешается для всего теста, не только для этой попытки. Добавляй только тренировочные тесты, для которых разрешена автоматизация.</p>
             <button class="btn btn-primary" type="submit">Сохранить</button>
             <button class="btn btn-outline-secondary" type="button" id="ss-plus-stop">Выключить</button>
         </fieldset>

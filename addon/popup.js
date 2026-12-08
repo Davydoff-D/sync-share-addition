@@ -13,7 +13,7 @@
         const urls = allowed.value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
         const quizzes = urls.map(SyncSharePlusSettings.normalizeQuizUrl);
         if (quizzes.includes(null)) {
-            status.textContent = "Нужны полные ссылки на страницы тестов вида …/mod/quiz/view.php?id=123, по одной на строку.";
+            status.textContent = "Добавь полную ссылку вида …/attempt.php?attempt=123&cmid=456 или …/view.php?id=456, по одной на строку.";
             return;
         }
         if (enabled.checked && !quizzes.length) {
@@ -30,7 +30,7 @@
         try {
             await chrome.storage.local.set({ [SyncSharePlusSettings.key]: next });
             allowed.value = next.allowedQuizzes.join("\n");
-            status.textContent = "Сохранено. Чтобы применить к уже загруженным ответам, открой новую страницу попытки.";
+            status.textContent = "Сохранено. Вернись на страницу попытки и обнови её.";
         } catch {
             status.textContent = "Не удалось сохранить настройки.";
         } finally {

@@ -122,7 +122,11 @@ test("requires enabled settings and an exact allowlist match", async () => {
 test("validates exact quiz URLs and fails closed without a reliable module ID", () => {
     const { settings, document } = setup();
     assert.equal(settings.normalizeQuizUrl(`${quizUrl}&foo=bar#section`), quizUrl);
-    for (const url of [attemptUrl, "file:///mod/quiz/view.php?id=42", quizUrl + "&id=42", quizUrl.replace("id=42", "id=-1")]) {
+    assert.equal(settings.normalizeQuizUrl(attemptUrl), quizUrl);
+    assert.equal(settings.normalizeQuizUrl(attemptUrl + "&page=2"), quizUrl);
+    for (const url of [attemptUrl.replace("&cmid=42", ""), attemptUrl.replace("attempt=99&", ""),
+        attemptUrl + "&cmid=42", attemptUrl + "&attempt=99", attemptUrl.replace("attempt.php", "review.php"),
+        "file:///mod/quiz/view.php?id=42", quizUrl + "&id=42", quizUrl.replace("id=42", "id=-1")]) {
         assert.equal(settings.normalizeQuizUrl(url), null);
     }
     assert.equal(settings.getAttemptQuizUrl(attemptUrl, document.body), quizUrl);
@@ -131,8 +135,18 @@ test("validates exact quiz URLs and fails closed without a reliable module ID", 
         attemptUrl + "&cmid=42", attemptUrl + "&attempt=100"]) {
         assert.equal(settings.getAttemptQuizUrl(url, document.body), null);
     }
-    assert.equal(settings.getAttemptQuizUrl(attemptUrl, { ...document.body, classList: [] }), null);
+    const noClass = { ...document.body, classList: [] };
+    assert.equal(settings.getAttemptQuizUrl(attemptUrl, noClass), quizUrl);
+    assert.equal(settings.getAttemptQuizUrl(attemptUrl.replace("&cmid=42", ""), noClass), null);
+    assert.equal(settings.getAttemptQuizUrl(attemptUrl, { ...noClass, classList: ["cmid-42", "cmid-7"] }), null);
     assert.equal(settings.getAttemptQuizUrl(attemptUrl, { ...document.body, id: "page-mod-quiz-review" }), null);
+});
+
+test("picks on the attempt page when its URL is the allowlist entry", async () => {
+    const quiz = setup({ allowedQuizzes: [attemptUrl] });
+    quiz.document.body.classList = ["course-7"];
+    await quiz.consider();
+    assert.deepEqual(quiz.checked(), [false, true]);
 });
 
 test("preserves a previously checked answer and skips disabled or unsupported controls", async () => {
