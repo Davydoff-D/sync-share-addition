@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Автовыбор — SyncShare Plus</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <script defer src="settings.js"></script>
+    <script defer src="popup.js"></script>
+</head>
+<body class="container p-4">
+    <h1 class="h3">Автовыбор — SyncShare Plus</h1>
+    <form id="ss-plus-settings">
+        <fieldset disabled>
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="enabled" name="enabled">
+                <label class="form-check-label" for="enabled">Включить автовыбор для разрешённых тренировочных тестов</label>
+            </div>
+            <label class="form-label" for="threshold">Минимальная популярность, %</label>
+            <input class="form-control mb-3" type="number" id="threshold" name="threshold" min="1" max="100" step="1" required>
+            <label class="form-label" for="allowed">Ссылки на разрешённые тесты (по одной на строку)</label>
+            <textarea class="form-control" id="allowed" name="allowed" rows="5" spellcheck="false" aria-describedby="help" placeholder="https://moodle.example.org/mod/quiz/view.php?id=123"></textarea>
+            <p id="help" class="form-text">Добавляй только тренировочные тесты, для которых разрешена автоматизация. Популярность не гарантирует правильность ответа.</p>
+            <button class="btn btn-primary" type="submit">Сохранить</button>
+            <button class="btn btn-outline-secondary" type="button" id="ss-plus-stop">Выключить</button>
+        </fieldset>
+        <output class="d-block mt-3" role="status"></output>
+    </form>
+</body>
+</html>
